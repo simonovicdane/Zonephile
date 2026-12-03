@@ -103,3 +103,27 @@ One dated entry per session: what shipped, what's next, assumptions made.
 
 - 🛑 Checkpoint 2, still open: Dane's listen test on real tracks.
 - M5: Locate drill.
+
+## 2026-12-03 — M5 Locate drill
+
+**Shipped**
+
+- New optional `name` field on surface controls (schema, loader, types). Drill prompts read "<section> · <name>", e.g. "Channel 3 · Filter select". Without a name, the label is used in title case. The Xone-style surface now names its 22 interactive control definitions.
+- **Locate drill** button. During a round the labels are hidden, and the surface turns into a picker. Capture-phase handlers stop pointer, wheel, double-click and key events before they reach the controls, so picking never changes a value.
+  - A correct pick flashes green and moves to the next prompt.
+  - A wrong pick flashes red on the clicked control, and the target pulses 2 s later. A reduced-motion setting gives a dashed ring instead of the pulse.
+  - Tab + Enter (or Space) counts as a click.
+- A round is 15 prompts, sampled without replacement and weighted toward unseen, slow or missed controls (`src/drills/logic.ts`, pure and unit-tested).
+- Stats live in localStorage under `zonephile.drill.locate.<mixerId>`. Each control keeps attempts, misses and its last 20 times, and the last 50 round medians are kept. Every access is wrapped in try/catch, and corrupt data loads as empty. If saving fails, the panel says stats last until reload.
+- The results panel shows the round median, the miss count, your five slowest controls, the last five round medians, and this round's 15 timings.
+- Tests: 31 unit tests for the drill logic and storage. E2E tests cover a scripted round by click (including a wrong pick and the pulse; it records 15 timings, fills the panel, leaves values untouched and stores 15 attempts) and a round by keyboard with localStorage throwing.
+
+**Assumptions**
+
+- A prompt's time runs from when it appears until the correct pick, including any wrong picks. Any wrong pick marks the prompt missed.
+- The pulse starts 2 s after the first wrong pick, not 2 s after the prompt appears.
+
+**Next**
+
+- 🛑 Checkpoint 3: Dane does three rounds on three different days and checks whether his median Locate time drops.
+- Checkpoints 1 and 2 feedback is still open (layout, listen test).

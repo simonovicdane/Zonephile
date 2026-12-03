@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { APP_NAME, NOT_AFFILIATED_NOTICE } from './app-info';
 import { startRuntime, type AudioRuntime } from './audio/runtime';
+import { DrillPanel } from './drills/DrillPanel';
+import { useLocateDrill } from './drills/useLocateDrill';
 import type { OutputMode } from './engine/graph';
 import { getMixer, MIXER_IDS } from './mixers';
 import { MixerLoadError } from './schema/loader';
@@ -42,6 +44,7 @@ export function App() {
   const [outputMode, setOutputMode] = useState<OutputMode>('master');
   const labelsVisible = useMixerStore((s) => s.labelsVisible);
   const setLabelsVisible = useMixerStore((s) => s.setLabelsVisible);
+  const drill = useLocateDrill(initial.mixer);
 
   async function onStart() {
     setStatus('starting');
@@ -72,6 +75,7 @@ export function App() {
           type="button"
           className="toggle"
           aria-pressed={labelsVisible}
+          disabled={drill.phase === 'running'}
           onClick={() => setLabelsVisible(!labelsVisible)}
         >
           Labels
@@ -103,7 +107,8 @@ export function App() {
               channels={initial.mixer.engine.channels}
               players={runtime?.players ?? null}
             />
-            <SurfaceRenderer mixer={initial.mixer} />
+            <DrillPanel mixer={initial.mixer} drill={drill} />
+            <SurfaceRenderer mixer={initial.mixer} drill={drill.hooks} />
           </>
         ) : (
           <pre role="alert" className="error">

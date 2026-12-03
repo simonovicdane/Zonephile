@@ -20,6 +20,8 @@ interface BaseControl {
   readonly x: number;
   readonly y: number;
   readonly tooltip?: string;
+  /** Human name for drill prompts, e.g. "Filter select". */
+  readonly name?: string;
   /** Position in document (= keyboard Tab) order. */
   readonly order: number;
 }

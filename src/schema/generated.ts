@@ -370,6 +370,10 @@ export interface ControlFields {
   segments?: number;
   text?: string;
   tooltip?: string;
+  /**
+   * Human name used in drill prompts, e.g. "Filter select". Defaults to the label in title case.
+   */
+  name?: string;
   note?: string;
 }
 /**

@@ -322,6 +322,10 @@
         "tooltip": {
           "type": "string"
         },
+        "name": {
+          "type": "string",
+          "description": "Human name used in drill prompts, e.g. \"Filter select\". Defaults to the label in title case."
+        },
         "note": {
           "type": "string"
         }
