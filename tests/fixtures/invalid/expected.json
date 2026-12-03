@@ -1,0 +1,11 @@
+{
+  "missing-id": "control has no id",
+  "duplicate-id": "duplicate id",
+  "unknown-type": "controls/2/type: must be one of",
+  "bad-bind": "is not a path the engine declares",
+  "x-outside-panel": "is outside the 100 × 100 mm panel",
+  "orphan-path": "has no control bound to it",
+  "unknown-template": "unknown template",
+  "enum-mismatch": "must match engine values",
+  "bind-kind-mismatch": "needs a meter param"
+}

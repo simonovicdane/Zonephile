@@ -251,8 +251,12 @@ export function loadMixer(surfaceJson: unknown, engineJson: unknown): ResolvedMi
     byId.set(rc.id, rc);
   });
 
-  for (const path of paths.keys()) {
-    if (!bound.has(path)) errors.push(`engine path "${path}" has no control bound to it`);
+  // Orphan paths are only reported once controls are clean, so a broken control
+  // doesn't also produce a cascade "no control bound" error for its path.
+  if (errors.length === 0) {
+    for (const path of paths.keys()) {
+      if (!bound.has(path)) errors.push(`engine path "${path}" has no control bound to it`);
+    }
   }
 
   if (errors.length) throw new MixerLoadError(errors);

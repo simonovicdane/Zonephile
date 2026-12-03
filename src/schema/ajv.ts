@@ -22,6 +22,8 @@ export function createAjv(): Ajv2020 {
     strictTypes: false,
   });
   addFormats(ajv);
+  // Annotation for json-schema-to-typescript; no validation meaning.
+  ajv.addKeyword({ keyword: 'tsType', schemaType: 'string' });
   ajv.addSchema(surfaceSchema);
   ajv.addSchema(engineSchema);
   return ajv;

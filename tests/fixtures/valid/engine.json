@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "id": "fixture",
+  "channelKinds": {
+    "line": {
+      "params": [
+        {
+          "path": "gain",
+          "kind": "continuous"
+        },
+        {
+          "path": "cue",
+          "kind": "bool"
+        },
+        {
+          "path": "assign",
+          "kind": "enum",
+          "values": ["a", "b"]
+        }
+      ]
+    }
+  },
+  "channels": [
+    {
+      "id": "ch1",
+      "kind": "line",
+      "name": "Channel 1"
+    },
+    {
+      "id": "ch2",
+      "kind": "line",
+      "name": "Channel 2"
+    }
+  ],
+  "globalParams": [
+    {
+      "path": "master.level",
+      "kind": "continuous"
+    },
+    {
+      "path": "master.meter",
+      "kind": "meter"
+    }
+  ],
+  "signalOrder": {
+    "value": ["trim", "isolator", "vcf", "channelFader", "crossfaderAssign", "masterSum"],
+    "source": "assumed",
+    "note": "Order not yet checked against the user guide's block diagram. The filter sits after the isolator and before the fader."
+  },
+  "taps": {
+    "cue": {
+      "value": "isolator",
+      "source": "assumed",
+      "note": "The guide says cue is pre-fader; we tap after the isolator so EQ moves are heard in cue."
+    },
+    "fxSend": {
+      "value": "isolator",
+      "source": "assumed",
+      "note": "Send tap point not published; matched to the cue tap."
+    }
+  },
+  "trim": {
+    "rangeDb": {
+      "value": [-10, 10],
+      "source": "user-guide"
+    }
+  },
+  "isolator": {
+    "crossoversHz": {
+      "value": [310, 3800],
+      "source": "user-guide"
+    },
+    "midCentreHz": {
+      "value": 1000,
+      "source": "user-guide"
+    },
+    "maxBoostDb": {
+      "value": 6,
+      "source": "user-guide"
+    },
+    "killGain": {
+      "value": 0,
+      "source": "assumed",
+      "note": "The guide says full cut at minimum; the residual level is not published, so we use total silence."
+    },
+    "knobTaper": {
+      "value": [
+        [0, null],
+        [0.1, -40],
+        [0.3, -12],
+        [0.5, 0],
+        [1, 6]
+      ],
+      "source": "assumed",
+      "note": "Band gain in dB by knob position. The endpoints (kill, unity at centre, +6 dB) follow the guide; the shape between them is ours."
+    }
+  },
+  "vcf": {
+    "instances": 1,
+    "modes": ["hpf", "bpf", "lpf"],
+    "defaultMode": {
+      "value": "lpf",
+      "source": "user-guide"
+    },
+    "cutoffHz": {
+      "value": [20, 20000],
+      "source": "user-guide"
+    },
+    "cutoffMaxFsRatio": {
+      "value": 0.45,
+      "source": "design",
+      "note": "Keeps the digital filter stable near Nyquist."
+    },
+    "qRange": {
+      "value": [0.5, 12],
+      "source": "assumed",
+      "note": "Resonance range from mild to wild; max Q chosen so the filter never self-oscillates."
+    },
+    "slopeDbPerOct": {
+      "value": 12,
+      "source": "assumed",
+      "note": "2-pole state-variable filter; slope not published."
+    },
+    "softSwitchMs": {
+      "value": 10,
+      "source": "assumed",
+      "note": "The guide says mode changes are soft-switched; the crossfade time is ours."
+    }
+  },
+  "crossfader": {
+    "curves": {
+      "dipped": {
+        "law": "linear",
+        "source": "assumed",
+        "note": "gX = 1 - x, gY = x."
+      },
+      "dipless": {
+        "law": "constantPower",
+        "source": "assumed",
+        "note": "gX = cos(pi x / 2), gY = sin(pi x / 2)."
+      },
+      "fastCut": {
+        "law": "fastCut",
+        "cut": 0.03,
+        "source": "assumed",
+        "note": "Opposite side reaches full level at 3% of travel."
+      }
+    }
+  },
+  "channelFader": {
+    "taperDb": {
+      "value": [
+        [0, null],
+        [0.1, -60],
+        [0.5, -20],
+        [0.75, -8],
+        [1, 0]
+      ],
+      "source": "assumed",
+      "note": "Fader law not published; linear interpolation in dB between points."
+    }
+  },
+  "master": {
+    "softClip": {
+      "value": "tanh",
+      "source": "assumed",
+      "note": "Analog-style soft saturation; the real clipping curve is not published."
+    },
+    "oversample": "4x"
+  },
+  "meters": {
+    "zeroDbfs": {
+      "value": -18,
+      "source": "assumed",
+      "note": "The guide puts meter 0 at +4 dBu at the XLR out; we map that to -18 dBFS."
+    },
+    "segments": {
+      "value": 12,
+      "source": "assumed",
+      "note": "Segment count not yet checked on a unit."
+    },
+    "holdMs": {
+      "value": 1500,
+      "source": "design",
+      "note": "Peak hold time."
+    },
+    "releaseMs": {
+      "value": 300,
+      "source": "design",
+      "note": "Peak release time."
+    }
+  },
+  "cue": {
+    "splitCue": true
+  },
+  "smoothing": {
+    "defaultTauMs": {
+      "value": 10,
+      "source": "design",
+      "note": "Zipper-noise smoothing."
+    },
+    "fastTauMs": {
+      "value": 3,
+      "source": "design",
+      "note": "Crossfader and mute-like buttons need a faster response."
+    }
+  }
+}

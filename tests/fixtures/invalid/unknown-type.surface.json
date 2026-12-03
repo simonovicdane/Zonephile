@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "id": "fixture",
+  "meta": {
+    "name": "Fixture mixer",
+    "modeledOn": "nothing",
+    "notAffiliated": true,
+    "license": "CC-BY-4.0"
+  },
+  "panel": {
+    "width": 100,
+    "height": 100,
+    "units": "mm",
+    "provisional": true,
+    "source": "assumed",
+    "note": "test fixture"
+  },
+  "templates": {
+    "gainKnob": {
+      "type": "knob",
+      "label": "GAIN",
+      "size": 10,
+      "sweepDeg": 300,
+      "range": {
+        "min": -10,
+        "max": 10
+      },
+      "unit": "dB",
+      "default": 0.5,
+      "taper": {
+        "type": "linear"
+      }
+    }
+  },
+  "controls": [
+    {
+      "repeat": {
+        "count": 2,
+        "dx": 30,
+        "idPattern": "ch{n}"
+      },
+      "children": [
+        {
+          "id": "gain",
+          "use": "gainKnob",
+          "section": "Channel {n}",
+          "x": 10,
+          "y": 10,
+          "bind": "ch{n}.gain"
+        },
+        {
+          "id": "cue",
+          "type": "button",
+          "label": "CUE {n}",
+          "section": "Channel {n}",
+          "x": 10,
+          "y": 30,
+          "bind": "ch{n}.cue",
+          "mode": "toggle",
+          "size": 8
+        },
+        {
+          "id": "assign",
+          "type": "switch",
+          "label": "ASSIGN",
+          "section": "Channel {n}",
+          "x": 10,
+          "y": 50,
+          "bind": "ch{n}.assign",
+          "positions": [
+            {
+              "value": "a",
+              "label": "A"
+            },
+            {
+              "value": "b",
+              "label": "B"
+            }
+          ],
+          "default": "a",
+          "orientation": "horizontal"
+        }
+      ]
+    },
+    {
+      "id": "master.level",
+      "use": "gainKnob",
+      "label": "MASTER",
+      "section": "Master",
+      "x": 80,
+      "y": 10,
+      "bind": "master.level",
+      "range": {
+        "min": -60,
+        "max": 0
+      },
+      "default": 0.75
+    },
+    {
+      "id": "master.meter",
+      "type": "slider",
+      "label": "METER",
+      "section": "Master",
+      "x": 80,
+      "y": 60,
+      "bind": "master.meter",
+      "segments": 8,
+      "length": 30,
+      "orientation": "vertical"
+    }
+  ]
+}

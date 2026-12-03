@@ -7,22 +7,39 @@
   "additionalProperties": false,
   "required": ["schemaVersion", "id", "meta", "panel", "controls"],
   "properties": {
-    "$schema": { "type": "string" },
-    "schemaVersion": { "const": 1 },
-    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
     "meta": {
       "type": "object",
       "additionalProperties": false,
       "required": ["name", "modeledOn", "notAffiliated", "license"],
       "properties": {
-        "name": { "type": "string", "minLength": 1 },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
         "modeledOn": {
           "description": "Plain-text name of the real device this layout is modeled on. The only place a brand may appear in mixer data.",
           "type": "string"
         },
-        "notAffiliated": { "const": true },
-        "license": { "const": "CC-BY-4.0" },
-        "referenceUrl": { "type": "string", "format": "uri" }
+        "notAffiliated": {
+          "const": true
+        },
+        "license": {
+          "const": "CC-BY-4.0"
+        },
+        "referenceUrl": {
+          "type": "string",
+          "format": "uri"
+        }
       }
     },
     "panel": {
@@ -30,30 +47,57 @@
       "additionalProperties": false,
       "required": ["width", "height", "units", "provisional", "source"],
       "properties": {
-        "width": { "type": "number", "exclusiveMinimum": 0 },
-        "height": { "type": "number", "exclusiveMinimum": 0 },
-        "units": { "const": "mm" },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "units": {
+          "const": "mm"
+        },
         "provisional": {
           "description": "True while positions are a placeholder grid rather than measurements.",
           "type": "boolean"
         },
-        "source": { "enum": ["measured", "assumed", "user-guide"] },
-        "note": { "type": "string" }
+        "source": {
+          "enum": ["measured", "assumed", "user-guide"]
+        },
+        "note": {
+          "type": "string"
+        }
       }
     },
     "templates": {
       "type": "object",
-      "additionalProperties": { "$ref": "#/$defs/controlFields" }
+      "additionalProperties": {
+        "$ref": "#/$defs/controlFields"
+      }
     },
     "controls": {
       "type": "array",
       "minItems": 1,
-      "items": { "$ref": "#/$defs/node" }
+      "items": {
+        "$ref": "#/$defs/node"
+      }
     }
   },
   "$defs": {
     "node": {
-      "oneOf": [{ "$ref": "#/$defs/repeatGroup" }, { "$ref": "#/$defs/controlFields" }]
+      "description": "A repeat group (has 'repeat') or a single control.",
+      "if": {
+        "type": "object",
+        "required": ["repeat"]
+      },
+      "then": {
+        "$ref": "#/$defs/repeatGroup"
+      },
+      "else": {
+        "$ref": "#/$defs/controlFields"
+      },
+      "tsType": "RepeatGroup | ControlFields"
     },
     "repeatGroup": {
       "type": "object",
@@ -65,20 +109,35 @@
           "additionalProperties": false,
           "required": ["count"],
           "properties": {
-            "count": { "type": "integer", "minimum": 1 },
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            },
             "start": {
               "description": "Value of {n} for the first copy. Default 1.",
               "type": "integer"
             },
-            "dx": { "type": "number", "description": "mm added to x per copy. Default 0." },
-            "dy": { "type": "number", "description": "mm added to y per copy. Default 0." },
+            "dx": {
+              "type": "number",
+              "description": "mm added to x per copy. Default 0."
+            },
+            "dy": {
+              "type": "number",
+              "description": "mm added to y per copy. Default 0."
+            },
             "idPattern": {
               "description": "Prefix for child ids, e.g. 'ch{n}' turns child 'eq.lo' into 'ch3.eq.lo'.",
               "type": "string"
             }
           }
         },
-        "children": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/node" } }
+        "children": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
       }
     },
     "id": {
@@ -92,7 +151,14 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["min", "max"],
-      "properties": { "min": { "type": "number" }, "max": { "type": "number" } }
+      "properties": {
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        }
+      }
     },
     "taper": {
       "description": "Maps normalized position 0..1 to the displayed engineering value.",
@@ -101,15 +167,23 @@
           "type": "object",
           "additionalProperties": false,
           "required": ["type"],
-          "properties": { "type": { "const": "linear" } }
+          "properties": {
+            "type": {
+              "const": "linear"
+            }
+          }
         },
         {
           "type": "object",
           "additionalProperties": false,
           "required": ["type"],
           "properties": {
-            "type": { "const": "exp" },
-            "note": { "type": "string" }
+            "type": {
+              "const": "exp"
+            },
+            "note": {
+              "type": "string"
+            }
           }
         },
         {
@@ -117,7 +191,9 @@
           "additionalProperties": false,
           "required": ["type", "ref"],
           "properties": {
-            "type": { "const": "engine" },
+            "type": {
+              "const": "engine"
+            },
             "ref": {
               "description": "Name of a table in engine.json: isolator.knobTaper or channelFader.taperDb.",
               "enum": ["isolator.knobTaper", "channelFader.taperDb"]
@@ -131,8 +207,12 @@
       "additionalProperties": false,
       "required": ["value", "label"],
       "properties": {
-        "value": { "type": "string" },
-        "label": { "type": "string" }
+        "value": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        }
       }
     },
     "controlFields": {
@@ -140,21 +220,43 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "type": { "$ref": "#/$defs/controlType" },
-        "use": { "type": "string" },
-        "label": { "type": "string" },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "$ref": "#/$defs/controlType"
+        },
+        "use": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
         "section": {
           "description": "Human group name used in drill prompts, e.g. 'Channel {n}'.",
           "type": "string"
         },
-        "x": { "type": "number" },
-        "y": { "type": "number" },
-        "bind": { "type": "string" },
-        "range": { "$ref": "#/$defs/range" },
-        "unit": { "enum": ["dB", "Hz", "%", ""] },
-        "default": { "type": ["number", "string", "boolean"] },
-        "taper": { "$ref": "#/$defs/taper" },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "bind": {
+          "type": "string"
+        },
+        "range": {
+          "$ref": "#/$defs/range"
+        },
+        "unit": {
+          "enum": ["dB", "Hz", "%", ""]
+        },
+        "default": {
+          "type": ["number", "string", "boolean"]
+        },
+        "taper": {
+          "$ref": "#/$defs/taper"
+        },
         "detents": {
           "type": "array",
           "items": {
@@ -162,7 +264,11 @@
             "additionalProperties": false,
             "required": ["at"],
             "properties": {
-              "at": { "type": "number", "minimum": 0, "maximum": 1 },
+              "at": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
               "width": {
                 "description": "Snap zone half-width in normalized units. Default 0.03.",
                 "type": "number",
@@ -172,7 +278,11 @@
             }
           }
         },
-        "sweepDeg": { "type": "number", "exclusiveMinimum": 0, "maximum": 360 },
+        "sweepDeg": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 360
+        },
         "size": {
           "description": "Knob/button diameter in mm.",
           "type": "number",
@@ -183,52 +293,137 @@
           "type": "number",
           "exclusiveMinimum": 0
         },
-        "orientation": { "enum": ["vertical", "horizontal"] },
-        "mode": { "enum": ["toggle", "momentary"] },
-        "exclusiveGroup": { "type": "string" },
-        "color": { "enum": ["red", "green", "amber", "blue", "white"] },
-        "positions": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/position" } },
-        "segments": { "type": "integer", "minimum": 2 },
-        "text": { "type": "string" },
-        "tooltip": { "type": "string" },
-        "note": { "type": "string" }
+        "orientation": {
+          "enum": ["vertical", "horizontal"]
+        },
+        "mode": {
+          "enum": ["toggle", "momentary"]
+        },
+        "exclusiveGroup": {
+          "type": "string"
+        },
+        "color": {
+          "enum": ["red", "green", "amber", "blue", "white"]
+        },
+        "positions": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/position"
+          }
+        },
+        "segments": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "text": {
+          "type": "string"
+        },
+        "tooltip": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
       }
     },
     "resolvedControl": {
       "description": "A control after templates and repeats are expanded.",
       "allOf": [
-        { "$ref": "#/$defs/controlFields" },
+        {
+          "$ref": "#/$defs/controlFields"
+        },
         {
           "required": ["id", "type", "x", "y"],
-          "properties": { "id": { "pattern": "^[a-z][a-zA-Z0-9]*(\\.[a-zA-Z0-9]+)*$" } }
+          "properties": {
+            "id": {
+              "pattern": "^[a-z][a-zA-Z0-9]*(\\.[a-zA-Z0-9]+)*$"
+            }
+          }
         },
         {
-          "if": { "properties": { "type": { "enum": ["knob", "fader", "crossfader"] } } },
-          "then": { "required": ["label", "bind", "range", "default", "taper"] }
+          "if": {
+            "properties": {
+              "type": {
+                "enum": ["knob", "fader", "crossfader"]
+              }
+            }
+          },
+          "then": {
+            "required": ["label", "bind", "range", "default", "taper"]
+          }
         },
         {
-          "if": { "properties": { "type": { "const": "knob" } } },
-          "then": { "required": ["sweepDeg", "size"] }
+          "if": {
+            "properties": {
+              "type": {
+                "const": "knob"
+              }
+            }
+          },
+          "then": {
+            "required": ["sweepDeg", "size"]
+          }
         },
         {
-          "if": { "properties": { "type": { "enum": ["fader", "crossfader"] } } },
-          "then": { "required": ["length", "orientation"] }
+          "if": {
+            "properties": {
+              "type": {
+                "enum": ["fader", "crossfader"]
+              }
+            }
+          },
+          "then": {
+            "required": ["length", "orientation"]
+          }
         },
         {
-          "if": { "properties": { "type": { "const": "button" } } },
-          "then": { "required": ["label", "bind", "mode", "size"] }
+          "if": {
+            "properties": {
+              "type": {
+                "const": "button"
+              }
+            }
+          },
+          "then": {
+            "required": ["label", "bind", "mode", "size"]
+          }
         },
         {
-          "if": { "properties": { "type": { "enum": ["button-group", "switch"] } } },
-          "then": { "required": ["label", "bind", "positions", "default", "orientation"] }
+          "if": {
+            "properties": {
+              "type": {
+                "enum": ["button-group", "switch"]
+              }
+            }
+          },
+          "then": {
+            "required": ["label", "bind", "positions", "default", "orientation"]
+          }
         },
         {
-          "if": { "properties": { "type": { "const": "meter" } } },
-          "then": { "required": ["label", "bind", "segments", "length"] }
+          "if": {
+            "properties": {
+              "type": {
+                "const": "meter"
+              }
+            }
+          },
+          "then": {
+            "required": ["label", "bind", "segments", "length"]
+          }
         },
         {
-          "if": { "properties": { "type": { "const": "label" } } },
-          "then": { "required": ["text"] }
+          "if": {
+            "properties": {
+              "type": {
+                "const": "label"
+              }
+            }
+          },
+          "then": {
+            "required": ["text"]
+          }
         }
       ]
     }
