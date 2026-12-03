@@ -1,11 +1,42 @@
 import { useState } from 'react';
 import { APP_NAME, NOT_AFFILIATED_NOTICE } from './app-info';
 import { startAudio } from './audio/context';
+import { getMixer, MIXER_IDS } from './mixers';
+import { MixerLoadError } from './schema/loader';
+import type { ResolvedMixer } from './schema/types';
+import { useMixerStore } from './state/store';
+import { SurfaceRenderer } from './surface/SurfaceRenderer';
 
 type AudioStatus = 'off' | 'starting' | 'running' | 'error';
 
+function loadDefaultMixer(): { mixer: ResolvedMixer | null; error: string | null } {
+  try {
+    const id = MIXER_IDS[0];
+    if (!id) return { mixer: null, error: 'No mixers found.' };
+    const mixer = getMixer(id);
+    const store = useMixerStore.getState();
+    if (store.mixer !== mixer) store.init(mixer);
+    return { mixer, error: null };
+  } catch (e) {
+    const msg = e instanceof MixerLoadError ? e.errors.join('\n') : String(e);
+    return { mixer: null, error: msg };
+  }
+}
+
+// Exposed for e2e tests and debugging. Read-only use expected.
+declare global {
+  interface Window {
+    __zonephileStore?: typeof useMixerStore;
+  }
+}
+window.__zonephileStore = useMixerStore;
+
+const initial = loadDefaultMixer();
+
 export function App() {
   const [status, setStatus] = useState<AudioStatus>('off');
+  const labelsVisible = useMixerStore((s) => s.labelsVisible);
+  const setLabelsVisible = useMixerStore((s) => s.setLabelsVisible);
 
   async function onStart() {
     setStatus('starting');
@@ -29,6 +60,14 @@ export function App() {
         >
           {status === 'running' ? 'Audio running' : 'Start audio'}
         </button>
+        <button
+          type="button"
+          className="toggle"
+          aria-pressed={labelsVisible}
+          onClick={() => setLabelsVisible(!labelsVisible)}
+        >
+          Labels
+        </button>
         {status === 'error' && (
           <p role="alert" className="error">
             Audio could not start in this browser.
@@ -36,7 +75,13 @@ export function App() {
         )}
       </header>
       <main className="app-main" aria-label="Mixer surface">
-        <p className="placeholder">The mixer surface will appear here.</p>
+        {initial.mixer ? (
+          <SurfaceRenderer mixer={initial.mixer} />
+        ) : (
+          <pre role="alert" className="error">
+            {initial.error}
+          </pre>
+        )}
       </main>
       <footer className="app-footer">
         <p data-testid="not-affiliated">{NOT_AFFILIATED_NOTICE}</p>
