@@ -128,8 +128,9 @@ for (const width of [360, 1440]) {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
-    await expect(page).toHaveScreenshot(`surface-${width}.png`, {
-      fullPage: true,
+    // Snapshot the panel only: its size depends on the viewport alone, while
+    // page-level text (sources strip) reflows with each platform's font metrics.
+    await expect(page.locator('svg.surface')).toHaveScreenshot(`surface-${width}.png`, {
       maxDiffPixelRatio: 0.03,
       animations: 'disabled',
     });
