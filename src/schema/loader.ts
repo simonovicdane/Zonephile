@@ -68,6 +68,7 @@ const STRING_FIELDS = [
   'section',
   'text',
   'tooltip',
+  'name',
   'exclusiveGroup',
 ] as const satisfies readonly (keyof ControlFields)[];
 
@@ -276,6 +277,7 @@ function toResolved(
     y: c.y!,
     order,
     ...(c.tooltip !== undefined ? { tooltip: c.tooltip } : {}),
+    ...(c.name !== undefined ? { name: c.name } : {}),
   };
   switch (c.type) {
     case 'knob':

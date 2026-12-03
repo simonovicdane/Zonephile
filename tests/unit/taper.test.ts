@@ -46,3 +46,17 @@ describe('taperValue', () => {
     }
   });
 });
+
+describe('isolator knob taper from engine.json', () => {
+  it('bottom = kill (gain 0), centre = unity, top = +6 dB (gain ≈ 2.0)', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { resolve } = await import('node:path');
+    const engine = JSON.parse(
+      readFileSync(resolve(import.meta.dirname, '../../mixers/xone43-style/engine.json'), 'utf8'),
+    ) as { isolator: { knobTaper: { value: TablePoint[] } } };
+    const pts = engine.isolator.knobTaper.value;
+    expect(dbToGain(tableDb(pts, 0))).toBeCloseTo(0, 2);
+    expect(dbToGain(tableDb(pts, 0.5))).toBeCloseTo(1, 2);
+    expect(Math.abs(dbToGain(tableDb(pts, 1)) - 2)).toBeLessThanOrEqual(0.01);
+  });
+});

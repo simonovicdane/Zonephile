@@ -125,6 +125,13 @@ export interface MixerEngine {
     maxBoostDb: SourcedNumber;
     killGain: SourcedNumber;
     knobTaper: SourcedTable;
+    /**
+     * Linkwitz-Riley order of each crossover (4 = 24 dB/oct, 8 = 48 dB/oct).
+     */
+    crossoverOrder: Sourced & {
+      value?: 4 | 8;
+      [k: string]: unknown;
+    };
   };
   vcf: {
     instances: 1;
@@ -161,12 +168,30 @@ export interface MixerEngine {
       [k: string]: unknown;
     };
     oversample: "none" | "2x" | "4x";
+    /**
+     * Input level (linear, 1 = 0 dBFS) up to which the tanh curve is computed; beyond it the shaper clamps.
+     */
+    softClipHeadroom: Sourced & {
+      value?: number;
+      [k: string]: unknown;
+    };
   };
   meters: {
     zeroDbfs: SourcedNumber;
     segments: SourcedNumber;
     holdMs: SourcedNumber;
     releaseMs: SourcedNumber;
+    /**
+     * Meter scale in dB relative to meter 0: [bottom of first segment, top of last segment].
+     */
+    rangeDb: Sourced & {
+      /**
+       * @minItems 2
+       * @maxItems 2
+       */
+      value?: [number, number];
+      [k: string]: unknown;
+    };
   };
   cue: {
     splitCue: boolean;
@@ -345,6 +370,10 @@ export interface ControlFields {
   segments?: number;
   text?: string;
   tooltip?: string;
+  /**
+   * Human name used in drill prompts, e.g. "Filter select". Defaults to the label in title case.
+   */
+  name?: string;
   note?: string;
 }
 /**

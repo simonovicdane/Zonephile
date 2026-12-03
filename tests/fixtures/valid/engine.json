@@ -93,6 +93,11 @@
       ],
       "source": "assumed",
       "note": "Band gain in dB by knob position. The endpoints (kill, unity at centre, +6 dB) follow the guide; the shape between them is ours."
+    },
+    "crossoverOrder": {
+      "value": 8,
+      "source": "assumed",
+      "note": "Slope not published. 8th order (48 dB/oct) so a killed band drops at least 40 dB one octave from the crossover; 4th order only reaches about 26 dB at 8 kHz for the 3.8 kHz split."
     }
   },
   "vcf": {
@@ -166,7 +171,12 @@
       "source": "assumed",
       "note": "Analog-style soft saturation; the real clipping curve is not published."
     },
-    "oversample": "4x"
+    "oversample": "4x",
+    "softClipHeadroom": {
+      "value": 4,
+      "source": "design",
+      "note": "tanh is computed up to 4x full scale (+12 dB) before the curve clamps."
+    }
   },
   "meters": {
     "zeroDbfs": {
@@ -188,6 +198,11 @@
       "value": 300,
       "source": "design",
       "note": "Peak release time."
+    },
+    "rangeDb": {
+      "value": [-18, 18],
+      "source": "design",
+      "note": "12 segments of 3 dB; the top segment lights at 0 dBFS when meter 0 = -18 dBFS."
     }
   },
   "cue": {
