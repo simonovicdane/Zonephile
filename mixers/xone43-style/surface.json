@@ -1,0 +1,381 @@
+{
+  "$schema": "../../schemas/surface.schema.json",
+  "schemaVersion": 1,
+  "id": "xone43-style",
+  "meta": {
+    "name": "4+1 channel analog DJ mixer",
+    "modeledOn": "Allen & Heath Xone:43",
+    "notAffiliated": true,
+    "license": "CC-BY-4.0"
+  },
+  "panel": {
+    "width": 320,
+    "height": 360,
+    "units": "mm",
+    "provisional": true,
+    "source": "assumed",
+    "note": "Placeholder grid with the right order and grouping per strip. Not measured; replace x/y and panel size with measurements from a real unit."
+  },
+  "templates": {
+    "knob": { "type": "knob", "size": 10, "sweepDeg": 300 },
+    "eqKnob": {
+      "type": "knob",
+      "size": 11,
+      "sweepDeg": 300,
+      "range": { "min": -80, "max": 6 },
+      "unit": "dB",
+      "default": 0.5,
+      "taper": { "type": "engine", "ref": "isolator.knobTaper" },
+      "detents": [{ "at": 0.5 }]
+    },
+    "levelKnob": {
+      "type": "knob",
+      "size": 10,
+      "sweepDeg": 300,
+      "range": { "min": -60, "max": 0 },
+      "unit": "dB",
+      "taper": { "type": "engine", "ref": "channelFader.taperDb" }
+    },
+    "toggle": { "type": "button", "mode": "toggle", "size": 8, "default": false }
+  },
+  "controls": [
+    {
+      "repeat": { "count": 4, "dx": 50, "idPattern": "ch{n}" },
+      "children": [
+        {
+          "id": "trim",
+          "use": "knob",
+          "label": "TRIM",
+          "section": "Channel {n}",
+          "x": 30,
+          "y": 22,
+          "bind": "ch{n}.trim",
+          "range": { "min": -10, "max": 10 },
+          "unit": "dB",
+          "default": 0.5,
+          "taper": { "type": "linear" },
+          "detents": [{ "at": 0.5 }]
+        },
+        {
+          "id": "fxSend",
+          "use": "knob",
+          "size": 9,
+          "label": "FX",
+          "section": "Channel {n}",
+          "x": 30,
+          "y": 46,
+          "bind": "ch{n}.fxSend",
+          "range": { "min": 0, "max": 100 },
+          "unit": "%",
+          "default": 0,
+          "taper": { "type": "linear" },
+          "tooltip": "FX send (send only in this prototype)"
+        },
+        {
+          "id": "eq.hi",
+          "use": "eqKnob",
+          "label": "HI",
+          "section": "Channel {n}",
+          "x": 30,
+          "y": 74,
+          "bind": "ch{n}.eq.hi"
+        },
+        {
+          "id": "eq.mid",
+          "use": "eqKnob",
+          "label": "MID",
+          "section": "Channel {n}",
+          "x": 30,
+          "y": 98,
+          "bind": "ch{n}.eq.mid"
+        },
+        {
+          "id": "eq.lo",
+          "use": "eqKnob",
+          "label": "LO",
+          "section": "Channel {n}",
+          "x": 30,
+          "y": 122,
+          "bind": "ch{n}.eq.lo"
+        },
+        {
+          "id": "vcfSelect",
+          "use": "toggle",
+          "label": "FILTER",
+          "section": "Channel {n}",
+          "x": 30,
+          "y": 146,
+          "bind": "ch{n}.vcfSelect",
+          "exclusiveGroup": "vcfSelect",
+          "color": "blue"
+        },
+        {
+          "id": "cue",
+          "use": "toggle",
+          "label": "CUE",
+          "section": "Channel {n}",
+          "x": 30,
+          "y": 166,
+          "bind": "ch{n}.cue",
+          "color": "amber"
+        },
+        {
+          "id": "xfAssign",
+          "type": "switch",
+          "label": "XF ASSIGN",
+          "section": "Channel {n}",
+          "x": 30,
+          "y": 190,
+          "bind": "ch{n}.xfAssign",
+          "positions": [
+            { "value": "x", "label": "X" },
+            { "value": "off", "label": "OFF" },
+            { "value": "y", "label": "Y" }
+          ],
+          "default": "off",
+          "orientation": "horizontal",
+          "size": 16
+        },
+        {
+          "id": "fader",
+          "type": "fader",
+          "label": "LEVEL",
+          "section": "Channel {n}",
+          "x": 30,
+          "y": 252,
+          "bind": "ch{n}.fader",
+          "length": 60,
+          "orientation": "vertical",
+          "range": { "min": -60, "max": 0 },
+          "unit": "dB",
+          "default": 0,
+          "taper": { "type": "engine", "ref": "channelFader.taperDb" }
+        },
+        {
+          "id": "number",
+          "type": "label",
+          "section": "Channel {n}",
+          "text": "{n}",
+          "x": 30,
+          "y": 300,
+          "size": 6
+        }
+      ]
+    },
+    {
+      "id": "xf.position",
+      "type": "crossfader",
+      "label": "CROSSFADER",
+      "section": "Crossfader",
+      "x": 105,
+      "y": 326,
+      "bind": "xf.position",
+      "length": 70,
+      "orientation": "horizontal",
+      "range": { "min": 0, "max": 100 },
+      "unit": "%",
+      "default": 0.5,
+      "taper": { "type": "linear" }
+    },
+    {
+      "id": "xf.curve",
+      "type": "switch",
+      "label": "CURVE",
+      "section": "Crossfader",
+      "x": 180,
+      "y": 326,
+      "bind": "xf.curve",
+      "positions": [
+        { "value": "dipped", "label": "DIP" },
+        { "value": "dipless", "label": "SMOOTH" },
+        { "value": "fastCut", "label": "CUT" }
+      ],
+      "default": "dipless",
+      "orientation": "horizontal",
+      "size": 18
+    },
+    {
+      "id": "heading.filter",
+      "type": "label",
+      "section": "Filter",
+      "text": "FILTER",
+      "x": 265,
+      "y": 9,
+      "size": 3.5
+    },
+    {
+      "id": "vcf.mode",
+      "type": "button-group",
+      "label": "MODE",
+      "section": "Filter",
+      "x": 265,
+      "y": 20,
+      "bind": "vcf.mode",
+      "positions": [
+        { "value": "hpf", "label": "HPF" },
+        { "value": "bpf", "label": "BPF" },
+        { "value": "lpf", "label": "LPF" }
+      ],
+      "default": "lpf",
+      "orientation": "horizontal",
+      "size": 8
+    },
+    {
+      "id": "vcf.cutoff",
+      "use": "knob",
+      "size": 12,
+      "label": "FREQ",
+      "section": "Filter",
+      "x": 245,
+      "y": 48,
+      "bind": "vcf.cutoff",
+      "range": { "min": 20, "max": 20000 },
+      "unit": "Hz",
+      "default": 1,
+      "taper": { "type": "exp" }
+    },
+    {
+      "id": "vcf.resonance",
+      "use": "knob",
+      "label": "RES",
+      "section": "Filter",
+      "x": 285,
+      "y": 48,
+      "bind": "vcf.resonance",
+      "range": { "min": 0, "max": 100 },
+      "unit": "%",
+      "default": 0,
+      "taper": { "type": "linear" }
+    },
+    {
+      "id": "heading.mic",
+      "type": "label",
+      "section": "Mic/Aux",
+      "text": "MIC/AUX",
+      "x": 265,
+      "y": 72,
+      "size": 3.5
+    },
+    {
+      "id": "mic.trim",
+      "use": "knob",
+      "label": "GAIN",
+      "section": "Mic/Aux",
+      "x": 245,
+      "y": 84,
+      "bind": "mic.trim",
+      "range": { "min": -10, "max": 10 },
+      "unit": "dB",
+      "default": 0.5,
+      "taper": { "type": "linear" },
+      "detents": [{ "at": 0.5 }]
+    },
+    {
+      "id": "mic.eq.hi",
+      "use": "eqKnob",
+      "label": "HI",
+      "section": "Mic/Aux",
+      "x": 245,
+      "y": 108,
+      "bind": "mic.eq.hi"
+    },
+    {
+      "id": "mic.eq.lo",
+      "use": "eqKnob",
+      "label": "LO",
+      "section": "Mic/Aux",
+      "x": 245,
+      "y": 132,
+      "bind": "mic.eq.lo"
+    },
+    {
+      "id": "mic.level",
+      "use": "levelKnob",
+      "label": "LEVEL",
+      "section": "Mic/Aux",
+      "x": 285,
+      "y": 108,
+      "bind": "mic.level",
+      "default": 0
+    },
+    {
+      "id": "master.level",
+      "use": "levelKnob",
+      "size": 12,
+      "label": "MASTER",
+      "section": "Master",
+      "x": 245,
+      "y": 175,
+      "bind": "master.level",
+      "default": 0.75
+    },
+    {
+      "id": "master.meterL",
+      "type": "meter",
+      "label": "L",
+      "section": "Master",
+      "x": 280,
+      "y": 205,
+      "bind": "master.meterL",
+      "segments": 12,
+      "length": 80,
+      "orientation": "vertical"
+    },
+    {
+      "id": "master.meterR",
+      "type": "meter",
+      "label": "R",
+      "section": "Master",
+      "x": 292,
+      "y": 205,
+      "bind": "master.meterR",
+      "segments": 12,
+      "length": 80,
+      "orientation": "vertical"
+    },
+    {
+      "id": "heading.phones",
+      "type": "label",
+      "section": "Headphones",
+      "text": "HEADPHONES",
+      "x": 265,
+      "y": 258,
+      "size": 3.5
+    },
+    {
+      "id": "cue.mix",
+      "use": "knob",
+      "label": "CUE/MIX",
+      "section": "Headphones",
+      "x": 245,
+      "y": 272,
+      "bind": "cue.mix",
+      "range": { "min": 0, "max": 100 },
+      "unit": "%",
+      "default": 0,
+      "taper": { "type": "linear" },
+      "tooltip": "0% = cue only, 100% = master only"
+    },
+    {
+      "id": "cue.level",
+      "use": "levelKnob",
+      "label": "PHONES",
+      "section": "Headphones",
+      "x": 285,
+      "y": 272,
+      "bind": "cue.level",
+      "default": 0.5
+    },
+    {
+      "id": "cue.split",
+      "use": "toggle",
+      "label": "SPLIT",
+      "section": "Headphones",
+      "x": 265,
+      "y": 300,
+      "bind": "cue.split",
+      "color": "green",
+      "tooltip": "Split cue: cue in the left ear, master in the right"
+    }
+  ]
+}

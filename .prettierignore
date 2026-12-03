@@ -7,3 +7,4 @@ LICENSE
 LICENSE-DATA
 docs/PROTOTYPE_PLAN.md
 CLAUDE.md
+src/schema/generated.ts

@@ -1,57 +1,44 @@
 /**
- * Validates every mixers/<id>/<file>.json against schemas/<file>.schema.json.
- * Exits non-zero on any invalid file. In M0 there are no mixers yet.
+ * Validates every mixers/<id>/ folder: schema checks for surface.json and
+ * engine.json, then the full loader (template/repeat expansion, duplicate ids,
+ * panel bounds, bind cross-checks). Exits non-zero on any failure.
  */
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { Ajv2020 } from 'ajv/dist/2020.js';
-import addFormatsModule from 'ajv-formats';
-
-const addFormats = addFormatsModule as unknown as (ajv: Ajv2020) => Ajv2020;
+import { loadMixer, MixerLoadError } from '../src/schema/loader';
 
 const root = resolve(import.meta.dirname, '..');
-const schemasDir = join(root, 'schemas');
 const mixersDir = join(root, 'mixers');
-
-const ajv = new Ajv2020({ allErrors: true, strict: true });
-addFormats(ajv);
-
-const validators = new Map<string, ReturnType<typeof ajv.compile>>();
-if (existsSync(schemasDir)) {
-  for (const f of readdirSync(schemasDir).filter((n) => n.endsWith('.schema.json'))) {
-    const schema = JSON.parse(readFileSync(join(schemasDir, f), 'utf8'));
-    validators.set(f.replace('.schema.json', ''), ajv.compile(schema));
-  }
-}
 
 const mixerIds = existsSync(mixersDir)
   ? readdirSync(mixersDir).filter((d) => statSync(join(mixersDir, d)).isDirectory())
   : [];
 
 let failures = 0;
-let checked = 0;
 for (const id of mixerIds) {
-  for (const f of readdirSync(join(mixersDir, id)).filter((n) => n.endsWith('.json'))) {
-    const kind = f.replace('.json', '');
-    const validate = validators.get(kind);
-    const path = `mixers/${id}/${f}`;
-    if (!validate) {
-      console.error(`✗ ${path}: no schema schemas/${kind}.schema.json`);
-      failures++;
-      continue;
+  const dir = join(mixersDir, id);
+  const extra = readdirSync(dir).filter(
+    (f) => f.endsWith('.json') && f !== 'surface.json' && f !== 'engine.json',
+  );
+  for (const f of extra) {
+    console.error(`✗ mixers/${id}/${f}: unexpected file (only surface.json and engine.json)`);
+    failures++;
+  }
+  try {
+    const surface: unknown = JSON.parse(readFileSync(join(dir, 'surface.json'), 'utf8'));
+    const engine: unknown = JSON.parse(readFileSync(join(dir, 'engine.json'), 'utf8'));
+    const mixer = loadMixer(surface, engine);
+    if (mixer.surface.id !== id || mixer.engine.id !== id) {
+      throw new MixerLoadError([`folder name "${id}" must match surface.id and engine.id`]);
     }
-    const data = JSON.parse(readFileSync(join(mixersDir, id, f), 'utf8'));
-    checked++;
-    if (validate(data)) {
-      console.log(`✓ ${path}`);
-    } else {
-      failures++;
-      console.error(`✗ ${path}`);
-      for (const e of validate.errors ?? [])
-        console.error(`    ${e.instancePath || '/'} ${e.message}`);
-    }
+    console.log(`✓ mixers/${id} (${mixer.controls.length} controls)`);
+  } catch (err) {
+    failures++;
+    console.error(`✗ mixers/${id}`);
+    if (err instanceof MixerLoadError) for (const e of err.errors) console.error(`    ${e}`);
+    else console.error(`    ${(err as Error).message}`);
   }
 }
 
-console.log(`validate: ${checked} file(s) checked, ${failures} failure(s).`);
+console.log(`validate: ${mixerIds.length} mixer(s), ${failures} failure(s).`);
 process.exit(failures > 0 ? 1 : 0);
