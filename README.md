@@ -1,12 +1,10 @@
-# mixdrill
+# Zonephile
 
-mixdrill is a browser-based trainer for DJ mixer control surfaces. It presents an interactive, original SVG copy of a mixer's control layout, backed by a Web Audio engine, so you can hear what each knob, fader and switch does while you learn where it lives. Its Locate drills hide the labels, ask you to click a named control, and record how quickly you find it, building muscle memory for the real hardware. Each mixer is described entirely by JSON data, so new layouts can be added without changing the application code.
+Zonephile is a browser-based trainer for DJ mixer control surfaces. It presents an interactive, original SVG copy of a mixer's control layout, backed by a Web Audio engine, so you can hear what each knob, fader and switch does while you learn where it lives. Its Locate drills hide the labels, ask you to click a named control, and record how quickly you find it, building muscle memory for the real hardware. Each mixer is described entirely by JSON data, so new layouts can be added without changing the application code.
 
 Modeled on: the Allen & Heath Xone:43 (4+1 channel analog DJ mixer).
 
 Not affiliated with or endorsed by any mixer manufacturer.
-
-(The name "mixdrill" is a placeholder and may change.)
 
 ## Development
 

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('page loads with title, notice and Start audio button', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveTitle('mixdrill');
+  await expect(page).toHaveTitle('Zonephile');
   await expect(page.getByTestId('not-affiliated')).toHaveText(
     'Not affiliated with or endorsed by any mixer manufacturer.',
   );

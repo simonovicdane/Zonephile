@@ -26,3 +26,9 @@ One dated entry per session: what shipped, what's next, assumptions made.
 
 - 🛑 Checkpoint 0: Dane confirms the name, repo and Pages URL, then merges to `main` and enables Pages.
 - Then M1: schemas, loader and mixer data.
+
+## 2026-12-03 — Checkpoint 0
+
+- Dane confirmed the name **Zonephile** (typed "Zonephlie"; read as a typo of the repo name) and the Pages URL `https://simonovicdane.github.io/Zonephile/`.
+- Renamed the app: page title, `APP_NAME`, `package.json` name (`zonephile`), README.
+- Creating `main` from this session was blocked by the session's permission check, so Dane creates `main`, merges the PR and enables Pages.
