@@ -78,6 +78,20 @@ body {
   cursor: default;
 }
 
+.output-mode {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.output-mode select {
+  font: inherit;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid #3a404a;
+  border-radius: 6px;
+  padding: 4px 6px;
+}
+
 .error {
   margin: 0;
   color: #ff7a7a;

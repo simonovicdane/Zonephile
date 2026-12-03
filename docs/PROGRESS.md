@@ -60,3 +60,30 @@ One dated entry per session: what shipped, what's next, assumptions made.
 
 - 🛑 Checkpoint 1: Dane reviews the layout and supplies corrections or measurements.
 - Then M3 (audio core).
+
+## 2026-12-03 — M3 Audio core
+
+**Shipped**
+
+- Engine (`src/engine/`), built entirely from `engine.json`:
+  - Channel strip in `signalOrder` order: trim → isolator → VCF insert (dry until M4) → fader → crossfader assign. Cue and FX taps sit after the stage named in `taps`.
+  - Isolator: Linkwitz-Riley crossovers from native biquads, with an all-pass on the low band so the three bands sum flat. Remember that Web Audio's lowpass/highpass Q is in dB while allpass Q is linear.
+  - Crossfader laws (dipped, dipless, fast-cut) with X/OFF/Y assign.
+  - Master: level → tanh WaveShaper (4× oversample) → output, with L/R analyser meters.
+  - Every parameter change goes through `setTargetAtTime` (`smoothParam`), using the 3 ms or 10 ms τ from data.
+- Pure math with tests: crossfader, Butterworth/LR Qs, tanh curve, meter mapping, FFT, H1 transfer estimator, tone level.
+- Sources: generated test signals (pink noise, 1 kHz sine, log sweep, 120 BPM click), `ChannelPlayer` (file decode, play/pause, back to start, loop, pitch ±8 % via smoothed `playbackRate`), and the Sources strip UI. Mic/Aux has test signals only.
+- Runtime: Start audio builds the engine and players, keeps the engine in sync with the store, and drives the meters each frame.
+- Output selector (Master/Headphones). Headphones mirrors Master until M4.
+- Offline-audio Playwright tests: isolator flat ±1 dB from 50 Hz to 15 kHz; LO kill on 100 Hz and HI kill on 8 kHz both ≥ 40 dB; every control swept over 100 ms with no NaN and no sample jump > 0.1; Start audio → a sine on ch1 moves the master meter.
+
+**Assumptions / notes**
+
+- The isolator crossover order moved into data (`isolator.crossoverOrder`, assumed 8). The plan's LR4 only gives about 26 dB of kill at 8 kHz, and the plan's own kill test requires ≥ 40 dB.
+- New data fields: `meters.rangeDb` [−18, +18] and `master.softClipHeadroom` 4 (design).
+- `src/testing/expose.ts` puts the engine classes on `window.__zonephileAudio` so offline tests can build the real graph in the page.
+
+**Next**
+
+- 🛑 Checkpoint 2: Dane mixes two tracks and gives a listen verdict (kill feel, crossfader cut, master saturation). Tunables are adjusted in JSON only.
+- Then M4: shared VCF worklet, cue system, FX send stub.
