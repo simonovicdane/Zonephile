@@ -87,3 +87,19 @@ One dated entry per session: what shipped, what's next, assumptions made.
 
 - 🛑 Checkpoint 2: Dane mixes two tracks and gives a listen verdict (kill feel, crossfader cut, master saturation). Tunables are adjusted in JSON only.
 - Then M4: shared VCF worklet, cue system, FX send stub.
+
+## 2026-12-03 — M4 Shared filter, cue, FX send stub
+
+**Shipped**
+
+- The VCF is one AudioWorklet (`zonephile-vcf`) running a Zavalishin TPT state-variable filter, stereo and per sample. Saturation is tanh in the `ic1eq` feedback, and a mode switch crossfades over `softSwitchMs`. Cutoff is clamped to 0.45·fs, and Q maps exponentially over `qRange`. The math lives in `src/engine/math/svf.ts`, and `process()` allocates nothing (audited).
+- Filter routing: each channel's VCF insert is dry/send/return. Only the selected channel's send and return are open, and switching crossfades with the fast τ. With nothing selected the VCF gets silence.
+- Cue: pre-fader cue taps feed a cue bus. Cue/Mix blends cue ↔ master, Phones sets the level, and Split puts mono cue in the left ear and mono master in the right. Output "Headphones" now plays the headphone mix.
+- FX send stub: per-channel sends feed an FX bus with its own meter (`fx.sendMeter`, added to the data). The return is muted, and the tooltip says "send only".
+- Tests: SVF reference equality, −3 dB within 5 %, 10 s sweep stability at max Q. Offline audio: only the selected channel is filtered (≥ 20 dB on 5 kHz, ch1 unchanged); split cue separates the ears by ≥ 40 dB; switching filter mode or channel makes no jump > 0.1; FX send reaches its meter but not the master.
+- CI fix: screenshot tests now capture the panel SVG only, because CI's font metrics shifted full-page captures.
+
+**Next**
+
+- 🛑 Checkpoint 2, still open: Dane's listen test on real tracks.
+- M5: Locate drill.

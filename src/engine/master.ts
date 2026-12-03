@@ -1,10 +1,10 @@
 /**
  * Master section: channel sum → master level → tanh soft clip (oversampled
- * WaveShaper) → output, with a stereo pair of analysers for the meters.
+ * WaveShaper) → output, with a stereo pair of peak meters.
  */
 import type { MixerEngine } from '../schema/generated';
-import { peakAbs, peakToMeterNorm } from './math/meter';
 import { makeTanhCurve } from './math/softclip';
+import { PeakMeter } from './peak-meter';
 
 const CURVE_SIZE = 4097;
 
@@ -14,10 +14,7 @@ export class MasterSection {
   readonly level: GainNode;
   /** Post-clip programme signal. */
   readonly output: GainNode;
-  private readonly analysers: [AnalyserNode, AnalyserNode];
-  private readonly buf: Float32Array<ArrayBuffer>;
-  private readonly zeroDbfs: number;
-  private readonly rangeDb: readonly [number, number];
+  readonly meters: readonly [PeakMeter, PeakMeter];
 
   constructor(ctx: BaseAudioContext, engine: MixerEngine) {
     const headroom = engine.master.softClipHeadroom.value as number;
@@ -33,19 +30,12 @@ export class MasterSection {
 
     const split = new ChannelSplitterNode(ctx, { numberOfOutputs: 2 });
     this.output.connect(split);
-    const mk = () => new AnalyserNode(ctx, { fftSize: 2048, smoothingTimeConstant: 0 });
-    this.analysers = [mk(), mk()];
-    split.connect(this.analysers[0], 0);
-    split.connect(this.analysers[1], 1);
-
-    this.buf = new Float32Array(2048);
-    this.zeroDbfs = engine.meters.zeroDbfs.value as number;
-    this.rangeDb = engine.meters.rangeDb.value as [number, number];
+    this.meters = [new PeakMeter(ctx, engine), new PeakMeter(ctx, engine)];
+    split.connect(this.meters[0].node, 0);
+    split.connect(this.meters[1].node, 1);
   }
 
-  /** Meter position 0..1 for side 0 (L) or 1 (R). Reuses one buffer; no allocation. */
   meter(side: 0 | 1): number {
-    this.analysers[side].getFloatTimeDomainData(this.buf);
-    return peakToMeterNorm(peakAbs(this.buf), this.zeroDbfs, this.rangeDb);
+    return this.meters[side].read();
   }
 }

@@ -17,30 +17,59 @@
     "note": "Placeholder grid with the right order and grouping per strip. Not measured; replace x/y and panel size with measurements from a real unit."
   },
   "templates": {
-    "knob": { "type": "knob", "size": 10, "sweepDeg": 300 },
+    "knob": {
+      "type": "knob",
+      "size": 10,
+      "sweepDeg": 300
+    },
     "eqKnob": {
       "type": "knob",
       "size": 11,
       "sweepDeg": 300,
-      "range": { "min": -80, "max": 6 },
+      "range": {
+        "min": -80,
+        "max": 6
+      },
       "unit": "dB",
       "default": 0.5,
-      "taper": { "type": "engine", "ref": "isolator.knobTaper" },
-      "detents": [{ "at": 0.5 }]
+      "taper": {
+        "type": "engine",
+        "ref": "isolator.knobTaper"
+      },
+      "detents": [
+        {
+          "at": 0.5
+        }
+      ]
     },
     "levelKnob": {
       "type": "knob",
       "size": 10,
       "sweepDeg": 300,
-      "range": { "min": -60, "max": 0 },
+      "range": {
+        "min": -60,
+        "max": 0
+      },
       "unit": "dB",
-      "taper": { "type": "engine", "ref": "channelFader.taperDb" }
+      "taper": {
+        "type": "engine",
+        "ref": "channelFader.taperDb"
+      }
     },
-    "toggle": { "type": "button", "mode": "toggle", "size": 8, "default": false }
+    "toggle": {
+      "type": "button",
+      "mode": "toggle",
+      "size": 8,
+      "default": false
+    }
   },
   "controls": [
     {
-      "repeat": { "count": 4, "dx": 50, "idPattern": "ch{n}" },
+      "repeat": {
+        "count": 4,
+        "dx": 50,
+        "idPattern": "ch{n}"
+      },
       "children": [
         {
           "id": "trim",
@@ -50,11 +79,20 @@
           "x": 30,
           "y": 22,
           "bind": "ch{n}.trim",
-          "range": { "min": -10, "max": 10 },
+          "range": {
+            "min": -10,
+            "max": 10
+          },
           "unit": "dB",
           "default": 0.5,
-          "taper": { "type": "linear" },
-          "detents": [{ "at": 0.5 }]
+          "taper": {
+            "type": "linear"
+          },
+          "detents": [
+            {
+              "at": 0.5
+            }
+          ]
         },
         {
           "id": "fxSend",
@@ -65,10 +103,15 @@
           "x": 30,
           "y": 46,
           "bind": "ch{n}.fxSend",
-          "range": { "min": 0, "max": 100 },
+          "range": {
+            "min": 0,
+            "max": 100
+          },
           "unit": "%",
           "default": 0,
-          "taper": { "type": "linear" },
+          "taper": {
+            "type": "linear"
+          },
           "tooltip": "FX send (send only in this prototype)"
         },
         {
@@ -128,9 +171,18 @@
           "y": 190,
           "bind": "ch{n}.xfAssign",
           "positions": [
-            { "value": "x", "label": "X" },
-            { "value": "off", "label": "OFF" },
-            { "value": "y", "label": "Y" }
+            {
+              "value": "x",
+              "label": "X"
+            },
+            {
+              "value": "off",
+              "label": "OFF"
+            },
+            {
+              "value": "y",
+              "label": "Y"
+            }
           ],
           "default": "off",
           "orientation": "horizontal",
@@ -146,10 +198,16 @@
           "bind": "ch{n}.fader",
           "length": 60,
           "orientation": "vertical",
-          "range": { "min": -60, "max": 0 },
+          "range": {
+            "min": -60,
+            "max": 0
+          },
           "unit": "dB",
           "default": 0,
-          "taper": { "type": "engine", "ref": "channelFader.taperDb" }
+          "taper": {
+            "type": "engine",
+            "ref": "channelFader.taperDb"
+          }
         },
         {
           "id": "number",
@@ -172,10 +230,15 @@
       "bind": "xf.position",
       "length": 70,
       "orientation": "horizontal",
-      "range": { "min": 0, "max": 100 },
+      "range": {
+        "min": 0,
+        "max": 100
+      },
       "unit": "%",
       "default": 0.5,
-      "taper": { "type": "linear" }
+      "taper": {
+        "type": "linear"
+      }
     },
     {
       "id": "xf.curve",
@@ -186,9 +249,18 @@
       "y": 326,
       "bind": "xf.curve",
       "positions": [
-        { "value": "dipped", "label": "DIP" },
-        { "value": "dipless", "label": "SMOOTH" },
-        { "value": "fastCut", "label": "CUT" }
+        {
+          "value": "dipped",
+          "label": "DIP"
+        },
+        {
+          "value": "dipless",
+          "label": "SMOOTH"
+        },
+        {
+          "value": "fastCut",
+          "label": "CUT"
+        }
       ],
       "default": "dipless",
       "orientation": "horizontal",
@@ -212,9 +284,18 @@
       "y": 20,
       "bind": "vcf.mode",
       "positions": [
-        { "value": "hpf", "label": "HPF" },
-        { "value": "bpf", "label": "BPF" },
-        { "value": "lpf", "label": "LPF" }
+        {
+          "value": "hpf",
+          "label": "HPF"
+        },
+        {
+          "value": "bpf",
+          "label": "BPF"
+        },
+        {
+          "value": "lpf",
+          "label": "LPF"
+        }
       ],
       "default": "lpf",
       "orientation": "horizontal",
@@ -229,10 +310,15 @@
       "x": 245,
       "y": 48,
       "bind": "vcf.cutoff",
-      "range": { "min": 20, "max": 20000 },
+      "range": {
+        "min": 20,
+        "max": 20000
+      },
       "unit": "Hz",
       "default": 1,
-      "taper": { "type": "exp" }
+      "taper": {
+        "type": "exp"
+      }
     },
     {
       "id": "vcf.resonance",
@@ -242,10 +328,15 @@
       "x": 285,
       "y": 48,
       "bind": "vcf.resonance",
-      "range": { "min": 0, "max": 100 },
+      "range": {
+        "min": 0,
+        "max": 100
+      },
       "unit": "%",
       "default": 0,
-      "taper": { "type": "linear" }
+      "taper": {
+        "type": "linear"
+      }
     },
     {
       "id": "heading.mic",
@@ -264,11 +355,20 @@
       "x": 245,
       "y": 84,
       "bind": "mic.trim",
-      "range": { "min": -10, "max": 10 },
+      "range": {
+        "min": -10,
+        "max": 10
+      },
       "unit": "dB",
       "default": 0.5,
-      "taper": { "type": "linear" },
-      "detents": [{ "at": 0.5 }]
+      "taper": {
+        "type": "linear"
+      },
+      "detents": [
+        {
+          "at": 0.5
+        }
+      ]
     },
     {
       "id": "mic.eq.hi",
@@ -334,6 +434,19 @@
       "orientation": "vertical"
     },
     {
+      "id": "fx.sendMeter",
+      "type": "meter",
+      "label": "FX",
+      "section": "FX send",
+      "x": 306,
+      "y": 205,
+      "bind": "fx.sendMeter",
+      "segments": 12,
+      "length": 80,
+      "orientation": "vertical",
+      "tooltip": "FX send level (send only in this prototype; no effect return)"
+    },
+    {
       "id": "heading.phones",
       "type": "label",
       "section": "Headphones",
@@ -350,10 +463,15 @@
       "x": 245,
       "y": 272,
       "bind": "cue.mix",
-      "range": { "min": 0, "max": 100 },
+      "range": {
+        "min": 0,
+        "max": 100
+      },
       "unit": "%",
       "default": 0,
-      "taper": { "type": "linear" },
+      "taper": {
+        "type": "linear"
+      },
       "tooltip": "0% = cue only, 100% = master only"
     },
     {

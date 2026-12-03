@@ -13,11 +13,19 @@ export class ChannelStrip {
   readonly input: GainNode;
   readonly trim: GainNode;
   readonly isolator: Isolator;
-  /** Insert point for the shared filter (M4). Passes dry until then. */
-  readonly vcfInsert: GainNode;
+  /**
+   * Shared-filter insert: in → dry → out, plus in → send (to the one VCF) and
+   * return (from the VCF) → out. The engine crossfades dry/send/return when this
+   * channel's filter-select changes.
+   */
+  readonly vcfIn: GainNode;
+  readonly vcfDry: GainNode;
+  readonly vcfSend: GainNode;
+  readonly vcfReturn: GainNode;
+  readonly vcfOut: GainNode;
   readonly fader: GainNode;
   readonly xfAssign: GainNode;
-  /** Pre-fader cue tap (to the cue bus in M4). */
+  /** Cue tap; gain 0/1 from the channel's cue button. Feeds the cue bus. */
   readonly cueTap: GainNode;
   /** FX send tap; its gain is the send level. */
   readonly fxSend: GainNode;
@@ -36,16 +44,23 @@ export class ChannelStrip {
       engine.isolator.crossoversHz.value as [number, number],
       engine.isolator.crossoverOrder.value as number,
     );
-    this.vcfInsert = new GainNode(ctx);
+    this.vcfIn = new GainNode(ctx);
+    this.vcfDry = new GainNode(ctx, { gain: 1 });
+    this.vcfSend = new GainNode(ctx, { gain: 0 });
+    this.vcfReturn = new GainNode(ctx, { gain: 0 });
+    this.vcfOut = new GainNode(ctx);
+    this.vcfIn.connect(this.vcfDry).connect(this.vcfOut);
+    this.vcfIn.connect(this.vcfSend);
+    this.vcfReturn.connect(this.vcfOut);
     this.fader = new GainNode(ctx);
     this.xfAssign = new GainNode(ctx);
-    this.cueTap = new GainNode(ctx);
+    this.cueTap = new GainNode(ctx, { gain: 0 });
     this.fxSend = new GainNode(ctx, { gain: 0 });
 
     const stageIO: Record<Exclude<Stage, 'masterSum'>, { in: AudioNode; out: AudioNode }> = {
       trim: { in: this.trim, out: this.trim },
       isolator: { in: this.isolator.input, out: this.isolator.output },
-      vcf: { in: this.vcfInsert, out: this.vcfInsert },
+      vcf: { in: this.vcfIn, out: this.vcfOut },
       channelFader: { in: this.fader, out: this.fader },
       crossfaderAssign: { in: this.xfAssign, out: this.xfAssign },
     };

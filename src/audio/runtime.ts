@@ -19,7 +19,7 @@ let runtime: AudioRuntime | null = null;
 export async function startRuntime(mixer: ResolvedMixer): Promise<AudioRuntime> {
   if (runtime) return runtime;
   const ctx = await startAudio();
-  const engine = new MixerAudioEngine(ctx, mixer);
+  const engine = await MixerAudioEngine.create(ctx, mixer);
   engine.applyAll(useMixerStore.getState().values, true);
 
   // Push every store change to the engine.

@@ -104,7 +104,7 @@ test('sweeping every control over 100 ms makes no NaN and no jump > 0.1 on a −
       if (c.type === 'meter' || c.type === 'label') continue;
       const N = Math.round(sr * 0.6);
       const ctx = new OfflineAudioContext(2, N, sr);
-      const engine = new A.MixerAudioEngine(ctx, mixer);
+      const engine = await A.MixerAudioEngine.create(ctx, mixer);
       engine.applyAll(defaults, true);
       engine.setParam(fader, 0, true); // channel fader fully up (0 dB)
       if (c.id === 'xf.position' || c.id === 'xf.curve') engine.setParam(assign, 'x', true);
